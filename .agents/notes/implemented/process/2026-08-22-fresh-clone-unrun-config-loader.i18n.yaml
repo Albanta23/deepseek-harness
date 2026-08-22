@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-08-22-fresh-clone-unrun-config-loader.md
+2026-08-22-fresh-clone-unrun-config-loader.md: 07efb76cf4f7ce1b34aed697e1c5cd9241ce5006
+2026-08-22-fresh-clone-unrun-config-loader.zh.md: 2807d812886488304649b1ba8c1c76c53e36efd6

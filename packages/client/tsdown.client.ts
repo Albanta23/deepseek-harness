@@ -12,7 +12,6 @@ import { readFile } from 'node:fs/promises'
 import { existsSync, globSync, readFileSync } from 'node:fs'
 import { isBuiltin } from 'node:module'
 import { basename, dirname, isAbsolute, relative, resolve as resolvePath, sep } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import type { UserConfig } from 'tsdown'
 import { transform } from 'lightningcss'
 import { optionalStringArray } from './modules/src/client/manifest.ts'
@@ -77,7 +76,22 @@ const GENERATED_REMOTE = /^@deepseek-ai\/dsh-[a-z0-9]+(?:-[a-z0-9]+)*\/remote$/
  */
 const SKIP_WORKSPACE_BUILD: UserConfig = { entry: '' }
 
-const REPOSITORY_ROOT = fileURLToPath(new URL('../..', import.meta.url))
+/**
+ * Located by walking up from `process.cwd()` instead of from
+ * `import.meta.url`: config loaders that bundle this preset (tsdown's unrun
+ * loader) substitute a module URL with a trailing separator, so the
+ * two-levels-up derivation lands one level short of the repository root.
+ */
+const REPOSITORY_ROOT = findRepositoryRoot()
+
+function findRepositoryRoot(): string {
+  for (let dir = process.cwd(); ; dir = dirname(dir)) {
+    if (existsSync(resolvePath(dir, 'pnpm-workspace.yaml'))) return dir
+    if (dirname(dir) === dir) {
+      throw new Error('tsdown.client: no pnpm-workspace.yaml above the working directory marks the repository root')
+    }
+  }
+}
 
 /** Rebase a physical lib-relative source onto a browser URL that mirrors the repository directories. */
 function browserSourcePath(source: string, sourcemapPath: string): string {
